@@ -1,18 +1,663 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>BloodHub - বাংলাদেশ রক্তদাতা ডিরেক্টরি ও এলাকা সার্চ</title>
-    <meta name="description" content="বাংলাদেশের জেলা–উপজেলা মিলিয়ে ঠিকানা ও সার্চ যাচাই করার সহায়ক রক্তদাতা ডিরেক্টরি।" />
-    <meta property="og:title" content="BloodHub - বাংলাদেশ রক্তদাতা ডিরেক্টরি" />
-    <meta property="og:description" content="বাংলাদেশের জেলা–উপজেলা মিলিয়ে ঠিকানা ও সার্চ যাচাই করার সহায়ক রক্তদাতা ডিরেক্টরি।" />
-    <meta property="og:type" content="website" />
-    <meta name="twitter:card" content="summary_large_image" />
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
-</html>
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BloodHub - বাংলাদেশ রক্তদাতা ডিরেক্টরি ও এলাকা সার্চ</title>
+  <style>
+    :root {
+      --primary: #e11d48;
+      --primary-dark: #be123c;
+      --primary-light: #ffe4e6;
+      --accent: #1e3a8a;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --success: #10b981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    body { background-color: var(--bg); color: var(--text); line-height: 1.5; padding-bottom: 40px; }
+    header { background: #fff; border-bottom: 1px solid var(--border); padding: 14px 20px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; position: sticky; top: 0; z-index: 20; }
+    .brand { display: flex; align-items: center; gap: 8px; }
+    .brand h1 { font-size: 22px; font-weight: 800; color: var(--primary); letter-spacing: -0.5px; }
+    .brand span { font-size: 11px; background: var(--primary-light); color: var(--primary-dark); padding: 2px 8px; border-radius: 999px; font-weight: 600; }
+    .nav-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn { padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; border: 1px solid transparent; transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-secondary { background: #f1f5f9; color: var(--text); border-color: var(--border); }
+    .btn-secondary:hover { background: #e2e8f0; }
+    .btn-success { background: #059669; color: #fff; }
+    .btn-success:hover { background: #047857; }
+    .btn-info { background: #0284c7; color: #fff; }
+    .btn-info:hover { background: #0369a1; }
+    .container { max-width: 1200px; margin: 20px auto; padding: 0 16px; display: grid; grid-template-columns: 340px 1fr; gap: 20px; }
+    @media (max-width: 860px) { .container { grid-template-columns: 1fr; } }
+    .card { background: var(--card-bg); border-radius: 12px; border: 1px solid var(--border); padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+    .card h2 { font-size: 16px; font-weight: 700; margin-bottom: 12px; color: var(--text); border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 6px; color: #334155; }
+    .form-control { width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border); font-size: 13px; outline: none; background: #fff; }
+    .form-control:focus { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary-light); }
+    .bg-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .bg-btn { padding: 6px 4px; border-radius: 6px; border: 1px solid var(--border); background: #f8fafc; font-size: 12px; font-weight: 700; cursor: pointer; text-align: center; }
+    .bg-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .status-box { margin-top: 12px; padding: 10px; border-radius: 8px; font-size: 12px; background: #f1f5f9; border: 1px solid var(--border); }
+    .status-box.success { background: #ecfdf5; color: #065f46; border-color: #a7f3d0; }
+    .status-box.warning { background: #fffbeb; color: #92400e; border-color: #fde68a; }
+    .algo-output { margin-top: 14px; background: #0f172a; color: #f8fafc; padding: 12px; border-radius: 8px; font-family: monospace; font-size: 11px; }
+    .algo-output h4 { color: #fda4af; margin-bottom: 6px; font-size: 11px; }
+    .tag { display: inline-block; padding: 2px 6px; border-radius: 4px; background: #1e293b; color: #38bdf8; margin: 2px; font-size: 10px; }
+    .donor-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+    .donor-card { border: 1px solid var(--border); border-radius: 10px; padding: 14px; background: #fff; display: flex; flex-col; justify-content: space-between; gap: 8px; }
+    .donor-card:hover { border-color: var(--primary); box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    .donor-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+    .donor-name { font-weight: 700; font-size: 14px; color: var(--text); }
+    .donor-badge { background: var(--primary); color: #fff; padding: 2px 8px; border-radius: 6px; font-weight: 800; font-size: 12px; }
+    .donor-detail { font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.6); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
+    .modal-overlay.hidden { display: none; }
+    .modal { background: #fff; border-radius: 12px; width: 100%; max-width: 500px; max-height: 90vh; overflow-y: auto; padding: 20px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2); }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 14px; }
+    .close-btn { background: none; border: none; font-size: 18px; cursor: pointer; color: var(--text-muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>BloodHub</h1>
+      <span>বাংলাদেশ রক্তদাতা ডিরেক্টরি</span>
+    </div>
+    <div class="nav-actions">
+      <button class="btn btn-primary" onclick="openModal('registerModal')">+ রক্তদাতা হোন</button>
+      <button class="btn btn-info" onclick="openModal('accountModal')">⚙️ প্রোফাইল আপডেট</button>
+      <button class="btn btn-secondary" onclick="openModal('masterModal')">📋 মাস্টার ডাটাবেজ</button>
+      <button class="btn btn-secondary" onclick="openModal('devModal')">👨‍💻 পরিচিতি</button>
+    </div>
+  </header>
 
+  <div class="container">
+    <!-- Left: Search Panel -->
+    <div class="card">
+      <h2>🔍 রক্ত অনুসন্ধান করুন</h2>
+      <div class="form-group">
+        <label>রক্তের গ্রুপ:</label>
+        <div class="bg-grid" id="bgGrid"></div>
+      </div>
+      <div class="form-group">
+        <label>জেলা / উপজেলা (বাংলা বা English):</label>
+        <input type="text" id="areaInput" class="form-control" value="শার্শা" placeholder="যেমন: শার্শা, Sharsha, সাভার...">
+      </div>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <button class="btn btn-primary" style="justify-content:center;" onclick="performSearch()">🔍 অনুসন্ধান করুন</button>
+        <button class="btn btn-secondary" style="justify-content:center;" onclick="openGoogleMap()">📍 গুগল ম্যাপে এলাকা দেখুন</button>
+      </div>
+
+      <div id="statusBox" class="status-box">🔄 অনুসন্ধান করতে বাটনে চাপুন</div>
+
+      <div class="algo-output" id="algoOutput">
+        <h4>⚡ AreaCatalog আউটপুট:</h4>
+        <div id="tokensList">টোকেন: অপেক্ষমাণ</div>
+        <div id="variantsList" style="margin-top:6px;">ভেরিয়েন্ট: অপেক্ষমাণ</div>
+      </div>
+    </div>
+
+    <!-- Right: Matched Donors -->
+    <div class="card">
+      <h2>উপযুক্ত রক্তদাতাদের তালিকা (<span id="matchCount">0</span> জন)</h2>
+      <div class="donor-grid" id="donorGrid"></div>
+    </div>
+  </div>
+
+  <!-- Registration Modal -->
+  <div id="registerModal" class="modal-overlay hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 style="font-size:16px; font-weight:700;">রক্তদাতা নিবন্ধন</h3>
+        <button class="close-btn" onclick="closeModal('registerModal')">&times;</button>
+      </div>
+      <form id="regForm" onsubmit="handleRegistration(event)">
+        <div class="form-group">
+          <label>নাম:*</label>
+          <input type="text" id="regName" class="form-control" required placeholder="পূর্ণ নাম">
+        </div>
+        <div class="form-group">
+          <label>রক্তের গ্রুপ:*</label>
+          <select id="regBg" class="form-control"></select>
+        </div>
+        <div class="form-group">
+          <label>মোবাইল নম্বর (০১৭xxxxxxxx):*</label>
+          <input type="text" id="regPhone" class="form-control" required placeholder="017xxxxxxxx">
+        </div>
+        <div class="form-group">
+          <label>বর্তমান ঠিকানা (জেলা ও উপজেলা সহ):*</label>
+          <input type="text" id="regPresent" class="form-control" required placeholder="যেমন: দক্ষিণ বুরুজ বাগান, শার্শা, যশোর">
+        </div>
+        <div class="form-group">
+          <label>স্থায়ী ঠিকানা:*</label>
+          <input type="text" id="regPermanent" class="form-control" required placeholder="স্থায়ী ঠিকানা">
+        </div>
+        <div class="form-group">
+          <label>পেশা:*</label>
+          <input type="text" id="regProfession" class="form-control" required placeholder="পেশা">
+        </div>
+        <div class="form-group">
+          <label>শেষ রক্তদানের তারিখ (YYYY-MM-DD):</label>
+          <input type="date" id="regLastDonated" class="form-control">
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;">
+          <div class="form-group">
+            <label>বয়স ১৮+?</label>
+            <select id="regAge" class="form-control"><option value="Yes">Yes</option><option value="No">No</option></select>
+          </div>
+          <div class="form-group">
+            <label>ওজন ৪৫+ কেজি?</label>
+            <select id="regWeight" class="form-control"><option value="Yes">Yes</option><option value="No">No</option></select>
+          </div>
+          <div class="form-group">
+            <label>রক্তদানে সক্ষম?</label>
+            <select id="regAvail" class="form-control"><option value="OK">OK</option><option value="Not OK">Not OK</option></select>
+          </div>
+          <div class="form-group">
+            <label>জটিল রোগ আছে?</label>
+            <select id="regMed" class="form-control"><option value="No">No</option><option value="Yes">Yes</option></select>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-success" style="width:100%; justify-content:center;">নিবন্ধন সম্পূর্ণ করুন</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Account Modal -->
+  <div id="accountModal" class="modal-overlay hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 style="font-size:16px; font-weight:700;">প্রোফাইল আপডেট</h3>
+        <button class="close-btn" onclick="closeModal('accountModal')">&times;</button>
+      </div>
+      <div style="display:flex; gap:6px; margin-bottom:12px;">
+        <input type="text" id="lookupPhone" class="form-control" placeholder="নিবন্ধিত মোবাইল নম্বর">
+        <button class="btn btn-info" onclick="lookupAccount()">তথ্য লোড</button>
+      </div>
+      <form id="accForm" onsubmit="handleAccountUpdate(event)" style="display:none;">
+        <input type="hidden" id="accOriginalPhone">
+        <div class="form-group">
+          <label>নাম:</label>
+          <input type="text" id="accName" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label>রক্তের গ্রুপ:</label>
+          <select id="accBg" class="form-control"></select>
+        </div>
+        <div class="form-group">
+          <label>মোবাইল নম্বর:</label>
+          <input type="text" id="accPhone" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label>বর্তমান ঠিকানা:</label>
+          <input type="text" id="accPresent" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label>স্থায়ী ঠিকানা:</label>
+          <input type="text" id="accPermanent" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label>পেশা:</label>
+          <input type="text" id="accProfession" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label>শেষ রক্তদানের তারিখ:</label>
+          <input type="date" id="accLastDonated" class="form-control">
+        </div>
+        <button type="submit" class="btn btn-info" style="width:100%; justify-content:center;">পরিবর্তন সেভ করুন</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Master Database Modal -->
+  <div id="masterModal" class="modal-overlay hidden">
+    <div class="modal" style="max-width:800px;">
+      <div class="modal-header">
+        <h3 style="font-size:16px; font-weight:700;">মাস্টার ডাটাবেজ</h3>
+        <button class="close-btn" onclick="closeModal('masterModal')">&times;</button>
+      </div>
+      <div style="overflow-x:auto; max-height:400px;">
+        <table style="width:100%; font-size:12px; border-collapse:collapse;" id="masterTable">
+          <thead>
+            <tr style="background:#f1f5f9; text-align:left;">
+              <th style="padding:6px;">নাম</th>
+              <th style="padding:6px;">গ্রুপ</th>
+              <th style="padding:6px;">ফোন</th>
+              <th style="padding:6px;">বর্তমান ঠিকানা</th>
+              <th style="padding:6px;">পেশা</th>
+            </tr>
+          </thead>
+          <tbody id="masterTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Developer Modal -->
+  <div id="devModal" class="modal-overlay hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 style="font-size:16px; font-weight:700;">প্রতিষ্ঠাতা ও ডেভেলপার</h3>
+        <button class="close-btn" onclick="closeModal('devModal')">&times;</button>
+      </div>
+      <div style="font-size:13px; line-height:1.8;">
+        <p><strong>নাম:</strong> মো: তাহাসিন হাবীব</p>
+        <p><strong>পিতার নাম:</strong> মো: আহসান হাবীব</p>
+        <p><strong>মাতার নাম:</strong> মোছা: নাসরিন আক্তার</p>
+        <p><strong>বয়স:</strong> ১৪ বছর</p>
+        <p><strong>মোবাইল নম্বর:</strong> ০১৭১৬৪৪৮০০৭</p>
+        <p><strong>ঠিকানা:</strong> দক্ষিণ বুরুজ বাগান, শার্শা, যশোর, খুলনা, বাংলাদেশ</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Embedded Complete Dataset & Core Algorithms (Python zero-modification port)
+    const DATASET = [{"name":"Chattagram","bn_name":"চট্টগ্রাম","lat":"22.356851","long":"91.783182","districts":[{"name":"Comilla","bn_name":"কুমিল্লা","lat":"23.4682747","long":"91.1788135","upazilas":[{"name":"Debidwar","bn_name":"দেবিদ্বার"},{"name":"Barura","bn_name":"বরুড়া"},{"name":"Brahmanpara","bn_name":"ব্রাহ্মণপাড়া"},{"name":"Chandina","bn_name":"চান্দিনা"},{"name":"Chauddagram","bn_name":"চৌদ্দগ্রাম"},{"name":"Daudkandi","bn_name":"দাউদকান্দি"},{"name":"Homna","bn_name":"হোমনা"},{"name":"Laksam","bn_name":"লাকসাম"},{"name":"Muradnagar","bn_name":"মুরাদনগর"},{"name":"Nangalkot","bn_name":"নাঙ্গলকোট"},{"name":"Comilla Sadar","bn_name":"কুমিল্লা সদর"},{"name":"Meghna","bn_name":"মেঘনা"},{"name":"Monohargonj","bn_name":"মনোহরগঞ্জ"},{"name":"Sadarsouth","bn_name":"সদর দক্ষিণ"},{"name":"Titas","bn_name":"তিতাস"},{"name":"Burichang","bn_name":"বুড়িচং"},{"name":"Lalmai","bn_name":"লালমাই"}]},{"name":"Feni","bn_name":"ফেনী","lat":"23.023231","long":"91.3840844","upazilas":[{"name":"Chhagalnaiya","bn_name":"ছাগলনাইয়া"},{"name":"Feni Sadar","bn_name":"ফেনী সদর"},{"name":"Sonagazi","bn_name":"সোনাগাজী"},{"name":"Fulgazi","bn_name":"ফুলগাজী"},{"name":"Parshuram","bn_name":"পরশুরাম"},{"name":"Daganbhuiyan","bn_name":"দাগনভূঞা"}]},{"name":"Brahmanbaria","bn_name":"ব্রাহ্মণবাড়িয়া","lat":"23.9570904","long":"91.1119286","upazilas":[{"name":"Brahmanbaria Sadar","bn_name":"ব্রাহ্মণবাড়িয়া সদর"},{"name":"Kasba","bn_name":"কসবা"},{"name":"Nasirnagar","bn_name":"নাসিরনগর"},{"name":"Sarail","bn_name":"সরাইল"},{"name":"Ashuganj","bn_name":"আশুগঞ্জ"},{"name":"Akhaura","bn_name":"আখাউড়া"},{"name":"Nabinagar","bn_name":"নবীনগর"},{"name":"Bancharampur","bn_name":"বাঞ্ছারামপুর"},{"name":"Bijoynagar","bn_name":"বিজয়নগর"}]},{"name":"Rangamati","bn_name":"রাঙ্গামাটি","lat":"22.65561018","long":"92.17541121","upazilas":[{"name":"Rangamati Sadar","bn_name":"রাঙ্গামাটি সদর"},{"name":"Kaptai","bn_name":"কাপ্তাই"},{"name":"Kawkhali","bn_name":"কাউখালী"},{"name":"Baghaichari","bn_name":"বাঘাইছড়ি"},{"name":"Barkal","bn_name":"বরকল"},{"name":"Langadu","bn_name":"লংগদু"},{"name":"Rajasthali","bn_name":"রাজস্থলী"},{"name":"Belaichari","bn_name":"বিলাইছড়ি"},{"name":"Juraichari","bn_name":"জুরাছড়ি"},{"name":"Naniarchar","bn_name":"নানিয়ারচর"}]},{"name":"Noakhali","bn_name":"নোয়াখালী","lat":"22.869563","long":"91.099398","upazilas":[{"name":"Noakhali Sadar","bn_name":"নোয়াখালী সদর"},{"name":"Companiganj","bn_name":"কোম্পানীগঞ্জ"},{"name":"Begumganj","bn_name":"বেগমগঞ্জ"},{"name":"Hatia","bn_name":"হাতিয়া"},{"name":"Subarnachar","bn_name":"সুবর্ণচর"},{"name":"Kabirhat","bn_name":"কবিরহাট"},{"name":"Senbug","bn_name":"সেনবাগ"},{"name":"Chatkhil","bn_name":"চাটখিল"},{"name":"Sonaimori","bn_name":"সোনাইমুড়ী"}]},{"name":"Chandpur","bn_name":"চাঁদপুর","lat":"23.2332585","long":"90.6712912","upazilas":[{"name":"Haimchar","bn_name":"হাইমচর"},{"name":"Kachua","bn_name":"কচুয়া"},{"name":"Shahrasti","bn_name":"শাহরাস্তি"},{"name":"Chandpur Sadar","bn_name":"চাঁদপুর সদর"},{"name":"Matlab South","bn_name":"মতলব দক্ষিণ"},{"name":"Hajiganj","bn_name":"হাজীগঞ্জ"},{"name":"Matlab North","bn_name":"মতলব উত্তর"},{"name":"Faridgonj","bn_name":"ফরিদগঞ্জ"}]},{"name":"Lakshmipur","bn_name":"লক্ষ্মীপুর","lat":"22.942477","long":"90.841184","upazilas":[{"name":"Lakshmipur Sadar","bn_name":"লক্ষ্মীপুর সদর"},{"name":"Kamalnagar","bn_name":"কমলনগর"},{"name":"Raipur","bn_name":"রায়পুর"},{"name":"Ramgati","bn_name":"রামগতি"},{"name":"Ramganj","bn_name":"রামগঞ্জ"}]},{"name":"Chattogram","bn_name":"চট্টগ্রাম","lat":"22.335109","long":"91.834073","upazilas":[{"name":"Rangunia","bn_name":"রাঙ্গুনিয়া"},{"name":"Sitakunda","bn_name":"সীতাকুন্ড"},{"name":"Mirsharai","bn_name":"মীরসরাই"},{"name":"Patiya","bn_name":"পটিয়া"},{"name":"Sandwip","bn_name":"সন্দ্বীপ"},{"name":"Banshkhali","bn_name":"বাঁশখালী"},{"name":"Boalkhali","bn_name":"বোয়ালখালী"},{"name":"Anwara","bn_name":"আনোয়ারা"},{"name":"Chandanaish","bn_name":"চন্দনাইশ"},{"name":"Satkania","bn_name":"সাতকানিয়া"},{"name":"Lohagara","bn_name":"লোহাগাড়া"},{"name":"Hathazari","bn_name":"হাটহাজারী"},{"name":"Fatikchhari","bn_name":"ফটিকছড়ি"},{"name":"Raozan","bn_name":"রাউজান"},{"name":"Karnafuli","bn_name":"কর্ণফুলী"}]},{"name":"Coxsbazar","bn_name":"কক্সবাজার","lat":"21.44315751","long":"91.97381741","upazilas":[{"name":"Coxsbazar Sadar","bn_name":"কক্সবাজার সদর"},{"name":"Chakaria","bn_name":"চকরিয়া"},{"name":"Kutubdia","bn_name":"কুতুবদিয়া"},{"name":"Ukhiya","bn_name":"উখিয়া"},{"name":"Moheshkhali","bn_name":"মহেশখালী"},{"name":"Pekua","bn_name":"পেকুয়া"},{"name":"Ramu","bn_name":"রামু"},{"name":"Teknaf","bn_name":"টেকনাফ"},{"name":"Eidgaon","bn_name":"ঈদগাঁও"}]},{"name":"Khagrachhari","bn_name":"খাগড়াছড়ি","lat":"23.119285","long":"91.984663","upazilas":[{"name":"Khagrachhari Sadar","bn_name":"খাগড়াছড়ি সদর"},{"name":"Dighinala","bn_name":"দিঘীনালা"},{"name":"Panchari","bn_name":"পানছড়ি"},{"name":"Laxmichhari","bn_name":"লক্ষীছড়ি"},{"name":"Mohalchari","bn_name":"মহালছড়ি"},{"name":"Manikchari","bn_name":"মানিকছড়ি"},{"name":"Ramgarh","bn_name":"রামগড়"},{"name":"Matiranga","bn_name":"মাটিরাঙ্গা"},{"name":"Guimara","bn_name":"গুইমারা"}]},{"name":"Bandarban","bn_name":"বান্দরবান","lat":"22.1953275","long":"92.2183773","upazilas":[{"name":"Bandarban Sadar","bn_name":"বান্দরবান সদর"},{"name":"Alikadam","bn_name":"আলীকদম"},{"name":"Naikhongchhari","bn_name":"নাইক্ষ্যংছড়ি"},{"name":"Rowangchhari","bn_name":"রোয়াংছড়ি"},{"name":"Lama","bn_name":"লামা"},{"name":"Ruma","bn_name":"রুমা"},{"name":"Thanchi","bn_name":"থানচি"}]}]},{"name":"Rajshahi","bn_name":"রাজশাহী","lat":"24.363589","long":"88.624135","districts":[{"name":"Sirajganj","bn_name":"সিরাজগঞ্জ","lat":"24.4533978","long":"89.7006815","upazilas":[{"name":"Belkuchi","bn_name":"বেলকুচি"},{"name":"Chauhali","bn_name":"চৌহালি"},{"name":"Kamarkhand","bn_name":"কামারখন্দ"},{"name":"Kazipur","bn_name":"কাজীপুর"},{"name":"Raigonj","bn_name":"রায়গঞ্জ"},{"name":"Shahjadpur","bn_name":"শাহজাদপুর"},{"name":"Sirajganj Sadar","bn_name":"সিরাজগঞ্জ সদর"},{"name":"Tarash","bn_name":"তাড়াশ"},{"name":"Ullapara","bn_name":"উল্লাপাড়া"}]},{"name":"Pabna","bn_name":"পাবনা","lat":"23.998524","long":"89.233645","upazilas":[{"name":"Sujanagar","bn_name":"সুজানগর"},{"name":"Ishurdi","bn_name":"ঈশ্বরদী"},{"name":"Bhangura","bn_name":"ভাঙ্গুড়া"},{"name":"Pabna Sadar","bn_name":"পাবনা সদর"},{"name":"Bera","bn_name":"বেড়া"},{"name":"Atghoria","bn_name":"আটঘরিয়া"},{"name":"Chatmohar","bn_name":"চাটমোহর"},{"name":"Santhia","bn_name":"সাঁথিয়া"},{"name":"Faridpur","bn_name":"ফরিদপুর"}]},{"name":"Bogura","bn_name":"বগুড়া","lat":"24.8465228","long":"89.377755","upazilas":[{"name":"Kahaloo","bn_name":"কাহালু"},{"name":"Bogra Sadar","bn_name":"বগুড়া সদর"},{"name":"Shariakandi","bn_name":"সারিয়াকান্দি"},{"name":"Shajahanpur","bn_name":"শাজাহানপুর"},{"name":"Dupchanchia","bn_name":"দুপচাচিঁয়া"},{"name":"Adamdighi","bn_name":"আদমদিঘি"},{"name":"Nondigram","bn_name":"নন্দিগ্রাম"},{"name":"Sonatala","bn_name":"সোনাতলা"},{"name":"Dhunot","bn_name":"ধুনট"},{"name":"Gabtali","bn_name":"গাবতলী"},{"name":"Sherpur","bn_name":"শেরপুর"},{"name":"Shibganj","bn_name":"শিবগঞ্জ"}]},{"name":"Rajshahi","bn_name":"রাজশাহী","lat":"24.37230298","long":"88.56307623","upazilas":[{"name":"Paba","bn_name":"পবা"},{"name":"Durgapur","bn_name":"দুর্গাপুর"},{"name":"Mohonpur","bn_name":"মোহনপুর"},{"name":"Charghat","bn_name":"চারঘাট"},{"name":"Puthia","bn_name":"পুঠিয়া"},{"name":"Bagha","bn_name":"বাঘা"},{"name":"Godagari","bn_name":"গোদাগাড়ী"},{"name":"Tanore","bn_name":"তানোর"},{"name":"Bagmara","bn_name":"বাগমারা"}]},{"name":"Natore","bn_name":"নাটোর","lat":"24.420556","long":"89.000282","upazilas":[{"name":"Natore Sadar","bn_name":"নাটোর সদর"},{"name":"Singra","bn_name":"সিংড়া"},{"name":"Baraigram","bn_name":"বড়াইগ্রাম"},{"name":"Bagatipara","bn_name":"বাগাতিপাড়া"},{"name":"Lalpur","bn_name":"লালপুর"},{"name":"Gurudaspur","bn_name":"গুরুদাসপুর"},{"name":"Naldanga","bn_name":"নলডাঙ্গা"}]},{"name":"Joypurhat","bn_name":"জয়পুরহাট","lat":"25.09636876","long":"89.04004280","upazilas":[{"name":"Akkelpur","bn_name":"আক্কেলপুর"},{"name":"Kalai","bn_name":"কালাই"},{"name":"Khetlal","bn_name":"ক্ষেতলাল"},{"name":"Panchbibi","bn_name":"পাঁচবিবি"},{"name":"Joypurhat Sadar","bn_name":"জয়পুরহাট সদর"}]},{"name":"Chapainawabganj","bn_name":"চাঁপাইনবাবগঞ্জ","lat":"24.5965034","long":"88.2775122","upazilas":[{"name":"Chapainawabganj Sadar","bn_name":"চাঁপাইনবাবগঞ্জ সদর"},{"name":"Gomostapur","bn_name":"গোমস্তাপুর"},{"name":"Nachol","bn_name":"নাচোল"},{"name":"Bholahat","bn_name":"ভোলাহাট"},{"name":"Shibganj","bn_name":"শিবগঞ্জ"}]},{"name":"Naogaon","bn_name":"নওগাঁ","lat":"24.83256191","long":"88.92485205","upazilas":[{"name":"Mohadevpur","bn_name":"মহাদেবপুর"},{"name":"Badalgachi","bn_name":"বদলগাছী"},{"name":"Patnitala","bn_name":"পত্নিতলা"},{"name":"Dhamoirhat","bn_name":"ধামইরহাট"},{"name":"Niamatpur","bn_name":"নিয়ামতপুর"},{"name":"Manda","bn_name":"মান্দা"},{"name":"Atrai","bn_name":"আত্রাই"},{"name":"Raninagar","bn_name":"রাণীনগর"},{"name":"Naogaon Sadar","bn_name":"নওগাঁ সদর"},{"name":"Porsha","bn_name":"পোরশা"},{"name":"Sapahar","bn_name":"সাপাহার"}]}]},{"name":"Khulna","bn_name":"খুলনা","lat":"22.845641","long":"89.540328","districts":[{"name":"Jashore","bn_name":"যশোর","lat":"23.16643","long":"89.2081126","upazilas":[{"name":"Manirampur","bn_name":"মণিরামপুর"},{"name":"Abhaynagar","bn_name":"অভয়নগর"},{"name":"Bagherpara","bn_name":"বাঘারপাড়া"},{"name":"Chougachha","bn_name":"চৌগাছা"},{"name":"Jhikargacha","bn_name":"ঝিকরগাছা"},{"name":"Keshabpur","bn_name":"কেশবপুর"},{"name":"Jessore Sadar","bn_name":"যশোর সদর"},{"name":"Sharsha","bn_name":"শার্শা"}]},{"name":"Satkhira","bn_name":"সাতক্ষীরা","lat":"22.7180905","long":"89.0687033","upazilas":[{"name":"Assasuni","bn_name":"আশাশুনি"},{"name":"Debhata","bn_name":"দেবহাটা"},{"name":"Kalaroa","bn_name":"কলারোয়া"},{"name":"Satkhira Sadar","bn_name":"সাতক্ষীরা সদর"},{"name":"Shyamnagar","bn_name":"শ্যামনগর"},{"name":"Tala","bn_name":"তালা"},{"name":"Kaliganj","bn_name":"কালিগঞ্জ"}]},{"name":"Meherpur","bn_name":"মেহেরপুর","lat":"23.762213","long":"88.631821","upazilas":[{"name":"Mujibnagar","bn_name":"মুজিবনগর"},{"name":"Meherpur Sadar","bn_name":"মেহেরপুর সদর"},{"name":"Gangni","bn_name":"গাংনী"}]},{"name":"Narail","bn_name":"নড়াইল","lat":"23.172534","long":"89.512672","upazilas":[{"name":"Narail Sadar","bn_name":"নড়াইল সদর"},{"name":"Lohagara","bn_name":"লোহাগড়া"},{"name":"Kalia","bn_name":"কালিয়া"}]},{"name":"Chuadanga","bn_name":"চুয়াডাঙ্গা","lat":"23.6401961","long":"88.841841","upazilas":[{"name":"Chuadanga Sadar","bn_name":"চুয়াডাঙ্গা সদর"},{"name":"Alamdanga","bn_name":"আলমডাঙ্গা"},{"name":"Damurhuda","bn_name":"দামুড়হুদা"},{"name":"Jibannagar","bn_name":"জীবননগর"}]},{"name":"Kushtia","bn_name":"কুষ্টিয়া","lat":"23.901258","long":"89.120482","upazilas":[{"name":"Kushtia Sadar","bn_name":"কুষ্টিয়া সদর"},{"name":"Kumarkhali","bn_name":"কুমারখালী"},{"name":"Khoksa","bn_name":"খোকসা"},{"name":"Mirpur","bn_name":"মিরপুর"},{"name":"Daulatpur","bn_name":"দৌলতপুর"},{"name":"Bheramara","bn_name":"ভেড়ামারা"}]},{"name":"Magura","bn_name":"মাগুরা","lat":"23.487337","long":"89.419956","upazilas":[{"name":"Shalikha","bn_name":"শালিখা"},{"name":"Sreepur","bn_name":"শ্রীপুর"},{"name":"Magura Sadar","bn_name":"মাগুরা সদর"},{"name":"Mohammadpur","bn_name":"মহম্মদপুর"}]},{"name":"Khulna","bn_name":"খুলনা","lat":"22.815774","long":"89.568679","upazilas":[{"name":"Paikgasa","bn_name":"পাইকগাছা"},{"name":"Fultola","bn_name":"ফুলতলা"},{"name":"Digholia","bn_name":"দিঘলিয়া"},{"name":"Rupsha","bn_name":"রূপসা"},{"name":"Terokhada","bn_name":"তেরখাদা"},{"name":"Dumuria","bn_name":"ডুমুরিয়া"},{"name":"Botiaghata","bn_name":"বটিয়াঘাটা"},{"name":"Dakop","bn_name":"দাকোপ"},{"name":"Koyra","bn_name":"কয়রা"}]},{"name":"Bagerhat","bn_name":"বাগেরহাট","lat":"22.651568","long":"89.785938","upazilas":[{"name":"Fakirhat","bn_name":"ফকিরহাট"},{"name":"Bagerhat Sadar","bn_name":"বাগেরহাট সদর"},{"name":"Mollahat","bn_name":"মোল্লাহাট"},{"name":"Sarankhola","bn_name":"শরণখোলা"},{"name":"Rampal","bn_name":"রামপাল"},{"name":"Morrelganj","bn_name":"মোড়েলগঞ্জ"},{"name":"Kachua","bn_name":"কচুয়া"},{"name":"Mongla","bn_name":"মোংলা"},{"name":"Chitalmari","bn_name":"চিতলমারী"}]},{"name":"Jhenaidah","bn_name":"ঝিনাইদহ","lat":"23.5448176","long":"89.1539213","upazilas":[{"name":"Jhenaidah Sadar","bn_name":"ঝিনাইদহ সদর"},{"name":"Shailkupa","bn_name":"শৈলকুপা"},{"name":"Harinakundu","bn_name":"হরিণাকুন্ডু"},{"name":"Kaliganj","bn_name":"কালীগঞ্জ"},{"name":"Kotchandpur","bn_name":"কোটচাঁদপুর"},{"name":"Moheshpur","bn_name":"মহেশপুর"}]}]},{"name":"Barisal","bn_name":"বরিশাল","lat":"22.701002","long":"90.353451","districts":[{"name":"Jhalakathi","bn_name":"ঝালকাঠি","lat":"22.6422689","long":"90.2003932","upazilas":[{"name":"Jhalakathi Sadar","bn_name":"ঝালকাঠি সদর"},{"name":"Kathalia","bn_name":"কাঠালিয়া"},{"name":"Nalchity","bn_name":"নলছিটি"},{"name":"Rajapur","bn_name":"রাজাপুর"}]},{"name":"Patuakhali","bn_name":"পটুয়াখালী","lat":"22.3596316","long":"90.3298712","upazilas":[{"name":"Bauphal","bn_name":"বাউফল"},{"name":"Patuakhali Sadar","bn_name":"পটুয়াখালী সদর"},{"name":"Dumki","bn_name":"দুমকি"},{"name":"Dashmina","bn_name":"দশমিনা"},{"name":"Kalapara","bn_name":"কলাপাড়া"},{"name":"Mirzaganj","bn_name":"মির্জাগঞ্জ"},{"name":"Galachipa","bn_name":"গলাচিপা"},{"name":"Rangabali","bn_name":"রাঙ্গাবালী"}]},{"name":"Pirojpur","bn_name":"পিরোজপুর","lat":"22.5781398","long":"89.9983909","upazilas":[{"name":"Pirojpur Sadar","bn_name":"পিরোজপুর সদর"},{"name":"Nazirpur","bn_name":"নাজিরপুর"},{"name":"Kawkhali","bn_name":"কাউখালী"},{"name":"Indurkani","bn_name":"ইন্দুরকানী"},{"name":"Bhandaria","bn_name":"ভান্ডারিয়া"},{"name":"Mathbaria","bn_name":"মঠবাড়ীয়া"},{"name":"Nesarabad","bn_name":"নেছারাবাদ"}]},{"name":"Barisal","bn_name":"বরিশাল","lat":"22.7004179","long":"90.3731568","upazilas":[{"name":"Barisal Sadar","bn_name":"বরিশাল সদর"},{"name":"Bakerganj","bn_name":"বাকেরগঞ্জ"},{"name":"Babuganj","bn_name":"বাবুগঞ্জ"},{"name":"Wazirpur","bn_name":"উজিরপুর"},{"name":"Banaripara","bn_name":"বানারীপাড়া"},{"name":"Gournadi","bn_name":"গৌরনদী"},{"name":"Agailjhara","bn_name":"আগৈলঝাড়া"},{"name":"Mehendiganj","bn_name":"মেহেন্দিগঞ্জ"},{"name":"Muladi","bn_name":"মুলাদী"},{"name":"Hizla","bn_name":"হিজলা"}]},{"name":"Bhola","bn_name":"ভোলা","lat":"22.685923","long":"90.648179","upazilas":[{"name":"Bhola Sadar","bn_name":"ভোলা সদর"},{"name":"Borhanuddin","bn_name":"বোরহানউদ্দিন"},{"name":"Charfesson","bn_name":"চরফ্যাশন"},{"name":"Doulatkhan","bn_name":"দৌলতখান"},{"name":"Monpura","bn_name":"মনপুরা"},{"name":"Tazumuddin","bn_name":"তজুমদ্দিন"},{"name":"Lalmohan","bn_name":"লালমোহন"}]},{"name":"Barguna","bn_name":"বরগুনা","lat":"22.159182","long":"90.125581","upazilas":[{"name":"Amtali","bn_name":"আমতলী"},{"name":"Barguna Sadar","bn_name":"বরগুনা সদর"},{"name":"Betagi","bn_name":"বেতাগী"},{"name":"Bamna","bn_name":"বামনা"},{"name":"Pathorghata","bn_name":"পাথরঘাটা"},{"name":"Taltali","bn_name":"তালতলি"}]}]},{"name":"Sylhet","bn_name":"সিলেট","lat":"24.894929","long":"91.868706","districts":[{"name":"Sylhet","bn_name":"সিলেট","lat":"24.8897956","long":"91.8697894","upazilas":[{"name":"Balaganj","bn_name":"বালাগঞ্জ"},{"name":"Beanibazar","bn_name":"বিয়ানীবাজার"},{"name":"Bishwanath","bn_name":"বিশ্বনাথ"},{"name":"Companiganj","bn_name":"কোম্পানীগঞ্জ"},{"name":"Fenchuganj","bn_name":"ফেঞ্চুগঞ্জ"},{"name":"Golapganj","bn_name":"গোলাপগঞ্জ"},{"name":"Gowainghat","bn_name":"গোয়াইনঘাট"},{"name":"Jaintiapur","bn_name":"জৈন্তাপুর"},{"name":"Kanaighat","bn_name":"কানাইঘাট"},{"name":"Sylhet Sadar","bn_name":"সিলেট সদর"},{"name":"Zakiganj","bn_name":"জকিগঞ্জ"},{"name":"Dakshinsurma","bn_name":"দক্ষিণ সুরমা"},{"name":"Osmaninagar","bn_name":"ওসমানী নগর"}]},{"name":"Moulvibazar","bn_name":"মৌলভীবাজার","lat":"24.482934","long":"91.777417","upazilas":[{"name":"Barlekha","bn_name":"বড়লেখা"},{"name":"Kamolganj","bn_name":"কমলগঞ্জ"},{"name":"Kulaura","bn_name":"কুলাউড়া"},{"name":"Moulvibazar Sadar","bn_name":"মৌলভীবাজার সদর"},{"name":"Rajnagar","bn_name":"রাজনগর"},{"name":"Sreemangal","bn_name":"শ্রীমঙ্গল"},{"name":"Juri","bn_name":"জুড়ী"}]},{"name":"Habiganj","bn_name":"হবিগঞ্জ","lat":"24.374945","long":"91.41553","upazilas":[{"name":"Nabiganj","bn_name":"নবীগঞ্জ"},{"name":"Bahubal","bn_name":"বাহুবল"},{"name":"Ajmiriganj","bn_name":"আজমিরীগঞ্জ"},{"name":"Baniachong","bn_name":"বানিয়াচং"},{"name":"Lakhai","bn_name":"লাখাই"},{"name":"Chunarughat","bn_name":"চুনারুঘাট"},{"name":"Habiganj Sadar","bn_name":"হবিগঞ্জ সদর"},{"name":"Madhabpur","bn_name":"মাধবপুর"},{"name":"Shaistaganj","bn_name":"শায়েস্তাগঞ্জ"}]},{"name":"Sunamganj","bn_name":"সুনামগঞ্জ","lat":"25.0658042","long":"91.3950115","upazilas":[{"name":"Sunamganj Sadar","bn_name":"সুনামগঞ্জ সদর"},{"name":"Shantiganj","bn_name":"শান্তিগঞ্জ"},{"name":"Bishwambarpur","bn_name":"বিশ্বম্ভরপুর"},{"name":"Chhatak","bn_name":"ছাতক"},{"name":"Jagannathpur","bn_name":"জগন্নাথপুর"},{"name":"Dowarabazar","bn_name":"দোয়ারাবাজার"},{"name":"Tahirpur","bn_name":"তাহিরপুর"},{"name":"Dharmapasha","bn_name":"ধর্মপাশা"},{"name":"Jamalganj","bn_name":"জামালগঞ্জ"},{"name":"Shalla","bn_name":"শাল্লা"},{"name":"Derai","bn_name":"দিরাই"},{"name":"Madhyanagar","bn_name":"মধ্যনগর"}]}]},{"name":"Dhaka","bn_name":"ঢাকা","lat":"23.810332","long":"90.412518","districts":[{"name":"Narsingdi","bn_name":"নরসিংদী","lat":"23.932233","long":"90.71541","upazilas":[{"name":"Belabo","bn_name":"বেলাবো"},{"name":"Monohardi","bn_name":"মনোহরদী"},{"name":"Narsingdi Sadar","bn_name":"নরসিংদী সদর"},{"name":"Palash","bn_name":"পলাশ"},{"name":"Raipura","bn_name":"রায়পুরা"},{"name":"Shibpur","bn_name":"শিবপুর"}]},{"name":"Gazipur","bn_name":"গাজীপুর","lat":"24.0022858","long":"90.4264283","upazilas":[{"name":"Kaliganj","bn_name":"কালীগঞ্জ"},{"name":"Kaliakair","bn_name":"কালিয়াকৈর"},{"name":"Kapasia","bn_name":"কাপাসিয়া"},{"name":"Gazipur Sadar","bn_name":"গাজীপুর সদর"},{"name":"Sreepur","bn_name":"শ্রীপুর"}]},{"name":"Shariatpur","bn_name":"শরীয়তপুর","lat":"23.2060195","long":"90.3477725","upazilas":[{"name":"Shariatpur Sadar","bn_name":"শরিয়তপুর সদর"},{"name":"Naria","bn_name":"নড়িয়া"},{"name":"Zajira","bn_name":"জাজিরা"},{"name":"Gosairhat","bn_name":"গোসাইরহাট"},{"name":"Bhedarganj","bn_name":"ভেদরগঞ্জ"},{"name":"Damudya","bn_name":"ডামুড্যা"}]},{"name":"Narayanganj","bn_name":"নারায়ণগঞ্জ","lat":"23.63366","long":"90.496482","upazilas":[{"name":"Araihazar","bn_name":"আড়াইহাজার"},{"name":"Bandar","bn_name":"বন্দর"},{"name":"Narayanganj Sadar","bn_name":"নারায়নগঞ্জ সদর"},{"name":"Rupganj","bn_name":"রূপগঞ্জ"},{"name":"Sonargaon","bn_name":"সোনারগাঁ"}]},{"name":"Tangail","bn_name":"টাঙ্গাইল","lat":"24.264145","long":"89.918029","upazilas":[{"name":"Basail","bn_name":"বাসাইল"},{"name":"Bhuapur","bn_name":"ভুয়াপুর"},{"name":"Delduar","bn_name":"দেলদুয়ার"},{"name":"Ghatail","bn_name":"ঘাটাইল"},{"name":"Gopalpur","bn_name":"গোপালপুর"},{"name":"Madhupur","bn_name":"মধুপুর"},{"name":"Mirzapur","bn_name":"মির্জাপুর"},{"name":"Nagarpur","bn_name":"নাগরপুর"},{"name":"Sakhipur","bn_name":"সখিপুর"},{"name":"Tangail Sadar","bn_name":"টাঙ্গাইল সদর"},{"name":"Kalihati","bn_name":"কালিহাতী"},{"name":"Dhanbari","bn_name":"ধনবাড়ী"}]},{"name":"Kishoreganj","bn_name":"কিশোরগঞ্জ","lat":"24.444937","long":"90.776575","upazilas":[{"name":"Itna","bn_name":"ইটনা"},{"name":"Katiadi","bn_name":"কটিয়াদী"},{"name":"Bhairab","bn_name":"ভৈরব"},{"name":"Tarail","bn_name":"তাড়াইল"},{"name":"Hossainpur","bn_name":"হোসেনপুর"},{"name":"Pakundia","bn_name":"পাকুন্দিয়া"},{"name":"Kuliarchar","bn_name":"কুলিয়ারচর"},{"name":"Kishoreganj Sadar","bn_name":"কিশোরগঞ্জ সদর"},{"name":"Karimgonj","bn_name":"করিমগঞ্জ"},{"name":"Bajitpur","bn_name":"বাজিতপুর"},{"name":"Austagram","bn_name":"অষ্টগ্রাম"},{"name":"Mithamoin","bn_name":"মিঠামইন"},{"name":"Nikli","bn_name":"নিকলী"}]},{"name":"Manikganj","bn_name":"মানিকগঞ্জ","lat":"23.8602262","long":"90.0018293","upazilas":[{"name":"Harirampur","bn_name":"হরিরামপুর"},{"name":"Saturia","bn_name":"সাটুরিয়া"},{"name":"Manikganj Sadar","bn_name":"মানিকগঞ্জ সদর"},{"name":"Gior","bn_name":"ঘিওর"},{"name":"Shibaloy","bn_name":"শিবালয়"},{"name":"Doulatpur","bn_name":"দৌলতপুর"},{"name":"Singiar","bn_name":"সিংগাইর"}]},{"name":"Dhaka","bn_name":"ঢাকা","lat":"23.7115253","long":"90.4111451","upazilas":[{"name":"Savar","bn_name":"সাভার"},{"name":"Dhamrai","bn_name":"ধামরাই"},{"name":"Keraniganj","bn_name":"কেরাণীগঞ্জ"},{"name":"Nawabganj","bn_name":"নবাবগঞ্জ"},{"name":"Dohar","bn_name":"দোহার"}]},{"name":"Munshiganj","bn_name":"মুন্সিগঞ্জ","lat":"23.5435742","long":"90.5354327","upazilas":[{"name":"Munshiganj Sadar","bn_name":"মুন্সিগঞ্জ সদর"},{"name":"Sreenagar","bn_name":"শ্রীনগর"},{"name":"Sirajdikhan","bn_name":"সিরাজদিখান"},{"name":"Louhajanj","bn_name":"লৌহজং"},{"name":"Gajaria","bn_name":"গজারিয়া"},{"name":"Tongibari","bn_name":"টংগীবাড়ি"}]},{"name":"Rajbari","bn_name":"রাজবাড়ী","lat":"23.7574305","long":"89.6444665","upazilas":[{"name":"Rajbari Sadar","bn_name":"রাজবাড়ী সদর"},{"name":"Goalanda","bn_name":"গোয়ালন্দ"},{"name":"Pangsa","bn_name":"পাংশা"},{"name":"Baliakandi","bn_name":"বালিয়াকান্দি"},{"name":"Kalukhali","bn_name":"কালুখালী"}]},{"name":"Madaripur","bn_name":"মাদারীপুর","lat":"23.164102","long":"90.1896805","upazilas":[{"name":"Madaripur Sadar","bn_name":"মাদারীপুর সদর"},{"name":"Shibchar","bn_name":"শিবচর"},{"name":"Kalkini","bn_name":"কালকিনি"},{"name":"Rajoir","bn_name":"রাজৈর"},{"name":"Dasar","bn_name":"ডাসার"}]},{"name":"Gopalganj","bn_name":"গোপালগঞ্জ","lat":"23.0050857","long":"89.8266059","upazilas":[{"name":"Gopalganj Sadar","bn_name":"গোপালগঞ্জ সদর"},{"name":"Kashiani","bn_name":"কাশিয়ানী"},{"name":"Tungipara","bn_name":"টুংগীপাড়া"},{"name":"Kotalipara","bn_name":"কোটালীপাড়া"},{"name":"Muksudpur","bn_name":"মুকসুদপুর"}]},{"name":"Faridpur","bn_name":"ফরিদপুর","lat":"23.6070822","long":"89.8429406","upazilas":[{"name":"Faridpur Sadar","bn_name":"ফরিদপুর সদর"},{"name":"Alfadanga","bn_name":"আলফাডাঙ্গা"},{"name":"Boalmari","bn_name":"বোয়ালমারী"},{"name":"Sadarpur","bn_name":"সদরপুর"},{"name":"Nagarkanda","bn_name":"নগরকান্দা"},{"name":"Bhanga","bn_name":"ভাঙ্গা"},{"name":"Charbhadrasan","bn_name":"চরভদ্রাসন"},{"name":"Madhukhali","bn_name":"মধুখালী"},{"name":"Saltha","bn_name":"সালথা"}]}]},{"name":"Rangpur","bn_name":"রংপুর","lat":"25.743892","long":"89.275227","districts":[{"name":"Panchagarh","bn_name":"পঞ্চগড়","lat":"26.3411","long":"88.5541606","upazilas":[{"name":"Panchagarh Sadar","bn_name":"পঞ্চগড় সদর"},{"name":"Debiganj","bn_name":"দেবীগঞ্জ"},{"name":"Boda","bn_name":"বোদা"},{"name":"Atwari","bn_name":"আটোয়ারী"},{"name":"Tetulia","bn_name":"তেতুলিয়া"}]},{"name":"Dinajpur","bn_name":"দিনাজপুর","lat":"25.6217061","long":"88.6354504","upazilas":[{"name":"Nawabganj","bn_name":"নবাবগঞ্জ"},{"name":"Birganj","bn_name":"বীরগঞ্জ"},{"name":"Ghoraghat","bn_name":"ঘোড়াঘাট"},{"name":"Birampur","bn_name":"বিরামপুর"},{"name":"Parbatipur","bn_name":"পার্বতীপুর"},{"name":"Bochaganj","bn_name":"বোচাগঞ্জ"},{"name":"Kaharol","bn_name":"কাহারোল"},{"name":"Fulbari","bn_name":"ফুলবাড়ী"},{"name":"Dinajpur Sadar","bn_name":"দিনাজপুর সদর"},{"name":"Hakimpur","bn_name":"হাকিমপুর"},{"name":"Khansama","bn_name":"খানসামা"},{"name":"Birol","bn_name":"বিরল"},{"name":"Chirirbandar","bn_name":"চিরিরবন্দর"}]},{"name":"Lalmonirhat","bn_name":"লালমনিরহাট","lat":"25.9165451","long":"89.4532409","upazilas":[{"name":"Lalmonirhat Sadar","bn_name":"লালমনিরহাট সদর"},{"name":"Kaliganj","bn_name":"কালীগঞ্জ"},{"name":"Hatibandha","bn_name":"হাতীবান্ধা"},{"name":"Patgram","bn_name":"পাটগ্রাম"},{"name":"Aditmari","bn_name":"আদিতমারী"}]},{"name":"Nilphamari","bn_name":"নীলফামারী","lat":"25.931794","long":"88.856006","upazilas":[{"name":"Syedpur","bn_name":"সৈয়দপুর"},{"name":"Domar","bn_name":"ডোমার"},{"name":"Dimla","bn_name":"ডিমলা"},{"name":"Jaldhaka","bn_name":"জলঢাকা"},{"name":"Kishorganj","bn_name":"কিশোরগঞ্জ"},{"name":"Nilphamari Sadar","bn_name":"নীলফামারী সদর"}]},{"name":"Gaibandha","bn_name":"গাইবান্ধা","lat":"25.328751","long":"89.528088","upazilas":[{"name":"Sadullapur","bn_name":"সাদুল্লাপুর"},{"name":"Gaibandha Sadar","bn_name":"গাইবান্ধা সদর"},{"name":"Palashbari","bn_name":"পলাশবাড়ী"},{"name":"Saghata","bn_name":"সাঘাটা"},{"name":"Gobindaganj","bn_name":"গোবিন্দগঞ্জ"},{"name":"Sundarganj","bn_name":"সুন্দরগঞ্জ"},{"name":"Phulchari","bn_name":"ফুলছড়ি"}]},{"name":"Thakurgaon","bn_name":"ঠাকুরগাঁও","lat":"26.0336945","long":"88.4616834","upazilas":[{"name":"Thakurgaon Sadar","bn_name":"ঠাকুরগাঁও সদর"},{"name":"Pirganj","bn_name":"পীরগঞ্জ"},{"name":"Ranisankail","bn_name":"রাণীশংকৈল"},{"name":"Haripur","bn_name":"হরিপুর"},{"name":"Baliadangi","bn_name":"বালিয়াডাঙ্গী"}]},{"name":"Rangpur","bn_name":"রংপুর","lat":"25.7558096","long":"89.244462","upazilas":[{"name":"Rangpur Sadar","bn_name":"রংপুর সদর"},{"name":"Gangachara","bn_name":"গংগাচড়া"},{"name":"Taragonj","bn_name":"তারাগঞ্জ"},{"name":"Badargonj","bn_name":"বদরগঞ্জ"},{"name":"Mithapukur","bn_name":"মিঠাপুকুর"},{"name":"Pirgonj","bn_name":"পীরগঞ্জ"},{"name":"Kaunia","bn_name":"কাউনিয়া"},{"name":"Pirgacha","bn_name":"পীরগাছা"}]},{"name":"Kurigram","bn_name":"কুড়িগ্রাম","lat":"25.805445","long":"89.636174","upazilas":[{"name":"Kurigram Sadar","bn_name":"কুড়িগ্রাম সদর"},{"name":"Nageshwari","bn_name":"নাগেশ্বরী"},{"name":"Bhurungamari","bn_name":"ভুরুঙ্গামারী"},{"name":"Phulbari","bn_name":"ফুলবাড়ী"},{"name":"Rajarhat","bn_name":"রাজারহাট"},{"name":"Ulipur","bn_name":"উলিপুর"},{"name":"Chilmari","bn_name":"চিলমারী"},{"name":"Rowmari","bn_name":"রৌমারী"},{"name":"Charrajibpur","bn_name":"চর রাজিবপুর"}]}]},{"name":"Mymensingh","bn_name":"ময়মনসিংহ","lat":"24.747149","long":"90.420273","districts":[{"name":"Sherpur","bn_name":"শেরপুর","lat":"25.0204933","long":"90.0152966","upazilas":[{"name":"Sherpur Sadar","bn_name":"শেরপুর সদর"},{"name":"Nalitabari","bn_name":"নালিতাবাড়ী"},{"name":"Sreebordi","bn_name":"শ্রীবরদী"},{"name":"Nokla","bn_name":"নকলা"},{"name":"Jhenaigati","bn_name":"ঝিনাইগাতী"}]},{"name":"Mymensingh","bn_name":"ময়মনসিংহ","lat":"24.7465670","long":"90.4072093","upazilas":[{"name":"Fulbaria","bn_name":"ফুলবাড়ীয়া"},{"name":"Trishal","bn_name":"ত্রিশাল"},{"name":"Bhaluka","bn_name":"ভালুকা"},{"name":"Muktagacha","bn_name":"মুক্তাগাছা"},{"name":"Mymensingh Sadar","bn_name":"ময়মনসিংহ সদর"},{"name":"Dhobaura","bn_name":"ধোবাউড়া"},{"name":"Phulpur","bn_name":"ফুলপুর"},{"name":"Haluaghat","bn_name":"হালুয়াঘাট"},{"name":"Gouripur","bn_name":"গৌরীপুর"},{"name":"Gafargaon","bn_name":"গফরগাঁও"},{"name":"Iswarganj","bn_name":"ঈশ্বরগঞ্জ"},{"name":"Nandail","bn_name":"নান্দাইল"},{"name":"Tarakanda","bn_name":"তারাকান্দা"}]},{"name":"Jamalpur","bn_name":"জামালপুর","lat":"24.937533","long":"89.937775","upazilas":[{"name":"Jamalpur Sadar","bn_name":"জামালপুর সদর"},{"name":"Melandah","bn_name":"মেলান্দহ"},{"name":"Islampur","bn_name":"ইসলামপুর"},{"name":"Dewangonj","bn_name":"দেওয়ানগঞ্জ"},{"name":"Sarishabari","bn_name":"সরিষাবাড়ী"},{"name":"Madarganj","bn_name":"মাদারগঞ্জ"},{"name":"Bokshiganj","bn_name":"বকশীগঞ্জ"}]},{"name":"Netrokona","bn_name":"নেত্রকোণা","lat":"24.870955","long":"90.727887","upazilas":[{"name":"Barhatta","bn_name":"বারহাট্টা"},{"name":"Durgapur","bn_name":"দুর্গাপুর"},{"name":"Kendua","bn_name":"কেন্দুয়া"},{"name":"Atpara","bn_name":"আটপাড়া"},{"name":"Madan","bn_name":"মদন"},{"name":"Khaliajuri","bn_name":"খালিয়াজুরী"},{"name":"Kalmakanda","bn_name":"কলমাকান্দা"},{"name":"Mohongonj","bn_name":"মোহনগঞ্জ"},{"name":"Purbadhala","bn_name":"পূর্বধলা"},{"name":"Netrokona Sadar","bn_name":"নেত্রকোণা সদর"}]}]}];
+    const SAMPLE_DONORS = [{"name":"মো: তাহাসিন হাবীব","blood_group":"O+","phone":"01716448007","address_present":"দক্ষিণ বুরুজ বাগান, শার্শা, যশোর","address_permanent":"দক্ষিণ বুরুজ বাগান, শার্শা, যশোর","profession":"ছাত্র ও ডেভেলপার","last_donated":"2024-01-15","age_verified":"Yes","weight_verified":"Yes","availability":"OK","medical_restriction":"No","area_index":"district:jashore upazila:jashore:sharsha","sync_status":"synced","updated_at":"2026-08-31T16:21:38.562Z"},{"name":"কবির হোসেন","blood_group":"O+","phone":"01812345678","address_present":"নাভারণ বাজার, শার্শা, যশোর","address_permanent":"বেনাপোল, শার্শা, যশোর","profession":"ব্যবসায়ী","last_donated":"","age_verified":"Yes","weight_verified":"Yes","availability":"OK","medical_restriction":"No","area_index":"district:jashore upazila:jashore:sharsha","sync_status":"synced","updated_at":"2026-08-31T16:21:38.562Z"},{"name":"তানিয়া সুলতানা","blood_group":"A+","phone":"01987654321","address_present":"আশুলিয়া, সাভার, ঢাকা","address_permanent":"ধামরাই, ঢাকা","profession":"শিক্ষক","last_donated":"2023-11-20","age_verified":"Yes","weight_verified":"Yes","availability":"OK","medical_restriction":"No","area_index":"district:dhaka upazila:dhaka:savar","sync_status":"synced","updated_at":"2026-08-31T16:21:38.562Z"},{"name":"আরিফুল ইসলাম","blood_group":"B+","phone":"01799887766","address_present":"মিরপুর, ঢাকা","address_permanent":"পবা, রাজশাহী","profession":"প্রকৌশলী","last_donated":"2024-02-10","age_verified":"Yes","weight_verified":"Yes","availability":"OK","medical_restriction":"No","area_index":"district:dhaka upazila:dhaka:savar","sync_status":"synced","updated_at":"2026-08-31T16:21:38.562Z"},{"name":"মাহমুদুল হাসান","blood_group":"AB+","phone":"01555443322","address_present":"বোয়ালখালী, চট্টগ্রাম","address_permanent":"পটিয়া, চট্টগ্রাম","profession":"ব্যাংকার","last_donated":"","age_verified":"Yes","weight_verified":"Yes","availability":"OK","medical_restriction":"No","area_index":"district:chattogram upazila:chattogram:boalkhali","sync_status":"synced","updated_at":"2026-08-31T16:21:38.562Z"},{"name":"ফারজানা আক্তার","blood_group":"O-","phone":"01611223344","address_present":"শ্রীমঙ্গল, মৌলভীবাজার, সিলেট","address_permanent":"কমলগঞ্জ, মৌলভীবাজার","profession":"চিকিৎসক","last_donated":"2023-10-05","age_verified":"Yes","weight_verified":"Yes","availability":"OK","medical_restriction":"No","area_index":"district:moulvibazar upazila:moulvibazar:sreemangal","sync_status":"synced","updated_at":"2026-08-31T16:21:38.562Z"}];
+
+    const EXTRA_ALIASES = {
+      "barishal": ["barisal"],
+      "chattogram": ["chittagong"],
+      "cumilla": ["comilla"],
+      "jashore": ["jessore"],
+      "bogura": ["bogra"],
+      "chapai nawabganj": ["chapainawabganj", "chapai nawabganj"],
+      "cox s bazar": ["cox's bazar", "coxs bazar", "cox bazar"],
+      "moulvibazar": ["maulvibazar", "moulvi bazar"],
+      "brahmanbaria": ["brahmanbaria", "brahman bariya"],
+      "jhalokati": ["jhalokathi"],
+      "patuakhali": ["patuakhali"],
+      "rangamati": ["rangamati"],
+      "khagrachhari": ["khagrachari"],
+    };
+
+    const BENGALI_DIGITS = {'০':'0','১':'1','২':'2','৩':'3','৪':'4','৫':'5','৬':'6','৭':'7','৮':'8','৯':'9'};
+    const PUNCTUATION_RE = /[\s,.;:!?/\\|()[\]{}<>"'`~@#$%^&*_+=-]+/g;
+    const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "O+", "O-", "AB+", "AB-"];
+    const PHONE_RE = /^01[3-9][0-9]{8}$/;
+
+    function normalize_text(value) {
+      if (value === null || value === undefined) value = "";
+      let text = String(value).normalize("NFKC");
+      text = text.replace(/[০-৯]/g, d => BENGALI_DIGITS[d] || d);
+      text = text.toLowerCase();
+      text = text.replace(PUNCTUATION_RE, " ");
+      return text.trim().split(/\s+/).filter(Boolean).join(" ");
+    }
+
+    function _aliases(name_en, name_bn) {
+      const aliases = new Set([normalize_text(name_en), normalize_text(name_bn)]);
+      const extra = EXTRA_ALIASES[normalize_text(name_en)] || [];
+      for (const item of extra) aliases.add(normalize_text(item));
+      aliases.delete("");
+      return aliases;
+    }
+
+    function _contains_phrase(text, phrase) {
+      return (" " + text + " ").includes(" " + phrase + " ");
+    }
+
+    class Location {
+      constructor(p) {
+        this.division_en = p.division_en;
+        this.division_bn = p.division_bn;
+        this.district_id = p.district_id;
+        this.district_en = p.district_en;
+        this.district_bn = p.district_bn;
+        this.upazila_id = p.upazila_id;
+        this.upazila_en = p.upazila_en;
+        this.upazila_bn = p.upazila_bn;
+        this.district_aliases = p.district_aliases;
+        this.upazila_aliases = p.upazila_aliases;
+      }
+      get area_index() {
+        return `district:${this.district_id} upazila:${this.district_id}:${this.upazila_id}`;
+      }
+    }
+
+    class AreaCatalog {
+      constructor(locations) {
+        this.locations = locations;
+      }
+      find_address_location(address) {
+        const normalized = normalize_text(address);
+        if (!normalized) return null;
+        for (const loc of this.locations) {
+          let distFound = false;
+          for (const alias of loc.district_aliases) {
+            if (_contains_phrase(normalized, alias)) { distFound = true; break; }
+          }
+          if (!distFound) continue;
+          for (const alias of loc.upazila_aliases) {
+            if (_contains_phrase(normalized, alias)) return loc;
+          }
+        }
+        return null;
+      }
+      search_tokens(area) {
+        const normalized = normalize_text(area);
+        if (!normalized) return [];
+        const tokens = new Set();
+        for (const loc of this.locations) {
+          for (const alias of loc.upazila_aliases) {
+            if (_contains_phrase(normalized, alias)) {
+              tokens.add(`upazila:${loc.district_id}:${loc.upazila_id}`);
+              break;
+            }
+          }
+          for (const alias of loc.district_aliases) {
+            if (_contains_phrase(normalized, alias)) {
+              tokens.add(`district:${loc.district_id}`);
+              break;
+            }
+          }
+        }
+        return Array.from(tokens).sort();
+      }
+      get_search_variants(area) {
+        const normalized = normalize_text(area);
+        const variants = new Set();
+        if (normalized) variants.add(normalized);
+        for (const loc of this.locations) {
+          let matched = false;
+          for (const alias of loc.district_aliases) {
+            if (_contains_phrase(normalized, alias)) { matched = true; break; }
+          }
+          if (!matched) {
+            for (const alias of loc.upazila_aliases) {
+              if (_contains_phrase(normalized, alias)) { matched = true; break; }
+            }
+          }
+          if (matched) {
+            loc.district_aliases.forEach(a => variants.add(a));
+            loc.upazila_aliases.forEach(a => variants.add(a));
+          }
+        }
+        return Array.from(variants).filter(Boolean).sort();
+      }
+    }
+
+    let catalog = null;
+    function get_area_catalog() {
+      if (catalog) return catalog;
+      const locations = [];
+      for (const div of DATASET) {
+        for (const dist of (div.districts || [])) {
+          const dist_id = normalize_text(dist.name);
+          for (const upz of (dist.upazilas || [])) {
+            locations.push(new Location({
+              division_en: div.name,
+              division_bn: div.bn_name,
+              district_id: dist_id,
+              district_en: dist.name,
+              district_bn: dist.bn_name,
+              upazila_id: normalize_text(upz.name),
+              upazila_en: upz.name,
+              upazila_bn: upz.bn_name,
+              district_aliases: _aliases(dist.name, dist.bn_name),
+              upazila_aliases: _aliases(upz.name, upz.bn_name),
+            }));
+          }
+        }
+      }
+      catalog = new AreaCatalog(locations);
+      return catalog;
+    }
+
+    // Storage and Validation Logic
+    function getDonors() {
+      try {
+        const raw = localStorage.getItem("bloodhub_donors_single");
+        if (!raw) {
+          localStorage.setItem("bloodhub_donors_single", JSON.stringify(SAMPLE_DONORS));
+          return SAMPLE_DONORS;
+        }
+        return JSON.parse(raw);
+      } catch { return SAMPLE_DONORS; }
+    }
+    function saveDonors(donors) {
+      localStorage.setItem("bloodhub_donors_single", JSON.stringify(donors));
+    }
+
+    function three_months_ago() {
+      const ref = new Date();
+      let month = ref.getMonth() + 1 - 3;
+      let year = ref.getFullYear();
+      if (month <= 0) { month += 12; year -= 1; }
+      const days = new Date(year, month, 0).getDate();
+      const day = Math.min(ref.getDate(), days);
+      return new Date(year, month - 1, day);
+    }
+
+    function is_eligible(donor) {
+      const norm = v => normalize_text(v).replace(/\s+/g, "");
+      const ageOk = norm(donor.age_verified) === "yes";
+      const wtOk = norm(donor.weight_verified) === "yes";
+      const avOk = norm(donor.availability) === "ok";
+      const medOk = norm(donor.medical_restriction) === "no";
+      let dateOk = true;
+      if (donor.last_donated) {
+        const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(donor.last_donated);
+        if (match) {
+          const d = new Date(parseInt(match[1]), parseInt(match[2])-1, parseInt(match[3]));
+          dateOk = d <= three_months_ago();
+        } else { dateOk = false; }
+      }
+      return ageOk && wtOk && avOk && medOk && dateOk;
+    }
+
+    function validate_donor(data) {
+      const req = ["name","blood_group","phone","address_present","address_permanent","profession","age_verified","weight_verified","availability","medical_restriction"];
+      if (req.some(k => !String(data[k] || "").trim())) {
+        return { valid: false, title: "তথ্য অসম্পূর্ণ", message: "শেষ রক্তদানের তারিখ ছাড়া বাকি সব ঘর পূরণ করা বাধ্যতামূলক।" };
+      }
+      const phoneNorm = normalize_text(data.phone).replace(/[^0-9]/g, "");
+      data.phone = phoneNorm;
+      if (!BLOOD_GROUPS.includes(data.blood_group)) {
+        return { valid: false, title: "ভুল রক্তের গ্রুপ", message: "সঠিক রক্তের গ্রুপ নির্বাচন করুন।" };
+      }
+      const loc = get_area_catalog().find_address_location(data.address_present);
+      if (!PHONE_RE.test(phoneNorm) || !loc) {
+        return { valid: false, title: "যাচাই ব্যর্থ", message: "আপনার স্থায়ী ঠিকানা ও মোবাইল নম্বরের সমস্যা আছে, দয়া করে ঠিক করুন" };
+      }
+      data.area_index = loc.area_index;
+      return { valid: true, data };
+    }
+
+    // UI Controllers
+    let currentSelectedBg = "O+";
+    function initUI() {
+      const grid = document.getElementById("bgGrid");
+      grid.innerHTML = BLOOD_GROUPS.map(bg => `
+        <button class="bg-btn ${bg === currentSelectedBg ? 'active' : ''}" onclick="selectBg('${bg}')">${bg}</button>
+      `).join("");
+
+      const regBg = document.getElementById("regBg");
+      const accBg = document.getElementById("accBg");
+      regBg.innerHTML = BLOOD_GROUPS.map(bg => `<option value="${bg}">${bg}</option>`).join("");
+      accBg.innerHTML = BLOOD_GROUPS.map(bg => `<option value="${bg}">${bg}</option>`).join("");
+
+      performSearch();
+    }
+
+    function selectBg(bg) {
+      currentSelectedBg = bg;
+      initUI();
+    }
+
+    function performSearch() {
+      const area = document.getElementById("areaInput").value.trim();
+      const cat = get_area_catalog();
+      const tokens = cat.search_tokens(area);
+      const variants = cat.get_search_variants(area);
+
+      document.getElementById("tokensList").innerHTML = "টোকেন: " + (tokens.length ? tokens.map(t => `<span class="tag">${t}</span>`).join("") : "নেই");
+      document.getElementById("variantsList").innerHTML = "ভেরিয়েন্ট: " + (variants.length ? variants.slice(0, 10).map(v => `<span class="tag">${v}</span>`).join("") : "নেই");
+
+      const donors = getDonors();
+      const matched = donors.filter(d => {
+        if (d.blood_group !== currentSelectedBg) return false;
+        if (!is_eligible(d)) return false;
+        const idx = d.area_index || "";
+        return tokens.some(t => idx.includes(t));
+      });
+
+      document.getElementById("matchCount").innerText = matched.length;
+      const status = document.getElementById("statusBox");
+      if (matched.length > 0) {
+        status.className = "status-box success";
+        status.innerText = "✅ " + matched.length + " জন উপযুক্ত রক্তদাতা পাওয়া গেছে!";
+      } else {
+        status.className = "status-box warning";
+        status.innerText = "⚠️ '" + area + "' এলাকায় " + currentSelectedBg + " গ্রুপের উপযুক্ত দাতা পাওয়া যায়নি।";
+      }
+
+      const grid = document.getElementById("donorGrid");
+      if (matched.length === 0) {
+        grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:30px; color:#64748b;">কোনো রক্তদাতা পাওয়া যায়নি। অন্য এলাকা লিখে চেষ্টা করুন।</div>';
+      } else {
+        grid.innerHTML = matched.map(d => `
+          <div class="donor-card">
+            <div>
+              <div class="donor-header">
+                <div>
+                  <div class="donor-name">${d.name}</div>
+                  <div style="font-size:11px; color:#64748b;">${d.profession || "রক্তদাতা"}</div>
+                </div>
+                <div class="donor-badge">${d.blood_group}</div>
+              </div>
+              <div class="donor-detail">📞 <strong>${d.phone}</strong></div>
+              <div class="donor-detail">📍 ${d.address_present}</div>
+              <div class="donor-detail">🗓️ শেষ রক্তদান: ${d.last_donated || "কখনো দেননি"}</div>
+            </div>
+            <div style="margin-top:8px; display:flex; gap:6px;">
+              <a href="tel:${d.phone}" class="btn btn-success" style="flex:1; justify-content:center; text-decoration:none;">📞 কল দিন</a>
+              <a href="https://www.google.com/maps/search/${encodeURIComponent(d.address_present)}+Bangladesh" target="_blank" class="btn btn-secondary" style="text-decoration:none;">ম্যাপ</a>
+            </div>
+          </div>
+        `).join("");
+      }
+    }
+
+    function openGoogleMap() {
+      const area = document.getElementById("areaInput").value.trim();
+      if (area) window.open(`https://www.google.com/maps/search/${encodeURIComponent(area)}+Bangladesh`, "_blank");
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.remove("hidden");
+      if (id === "masterModal") renderMasterTable();
+    }
+    function closeModal(id) {
+      document.getElementById(id).classList.add("hidden");
+    }
+
+    function handleRegistration(e) {
+      e.preventDefault();
+      const donor = {
+        name: document.getElementById("regName").value,
+        blood_group: document.getElementById("regBg").value,
+        phone: document.getElementById("regPhone").value,
+        address_present: document.getElementById("regPresent").value,
+        address_permanent: document.getElementById("regPermanent").value,
+        profession: document.getElementById("regProfession").value,
+        last_donated: document.getElementById("regLastDonated").value,
+        age_verified: document.getElementById("regAge").value,
+        weight_verified: document.getElementById("regWeight").value,
+        availability: document.getElementById("regAvail").value,
+        medical_restriction: document.getElementById("regMed").value,
+      };
+      const v = validate_donor(donor);
+      if (!v.valid) {
+        alert(v.title + ": " + v.message);
+        return;
+      }
+      const donors = getDonors();
+      if (donors.some(d => d.phone === v.data.phone)) {
+        alert("এই মোবাইল নম্বরটি ইতিমধ্যে নিবন্ধিত আছে।");
+        return;
+      }
+      donors.unshift(v.data);
+      saveDonors(donors);
+      alert("নিবন্ধন সফল হয়েছে!");
+      closeModal("registerModal");
+      document.getElementById("regForm").reset();
+      performSearch();
+    }
+
+    function lookupAccount() {
+      const phone = normalize_text(document.getElementById("lookupPhone").value).replace(/[^0-9]/g, "");
+      const donors = getDonors();
+      const d = donors.find(x => x.phone === phone);
+      if (!d) {
+        alert("এই নম্বর দিয়ে কোনো অ্যাকাউন্ট পাওয়া যায়নি।");
+        return;
+      }
+      document.getElementById("accOriginalPhone").value = d.phone;
+      document.getElementById("accName").value = d.name;
+      document.getElementById("accBg").value = d.blood_group;
+      document.getElementById("accPhone").value = d.phone;
+      document.getElementById("accPresent").value = d.address_present;
+      document.getElementById("accPermanent").value = d.address_permanent;
+      document.getElementById("accProfession").value = d.profession;
+      document.getElementById("accLastDonated").value = d.last_donated || "";
+      document.getElementById("accForm").style.display = "block";
+    }
+
+    function handleAccountUpdate(e) {
+      e.preventDefault();
+      const orig = document.getElementById("accOriginalPhone").value;
+      const donor = {
+        name: document.getElementById("accName").value,
+        blood_group: document.getElementById("accBg").value,
+        phone: document.getElementById("accPhone").value,
+        address_present: document.getElementById("accPresent").value,
+        address_permanent: document.getElementById("accPermanent").value,
+        profession: document.getElementById("accProfession").value,
+        last_donated: document.getElementById("accLastDonated").value,
+        age_verified: "Yes",
+        weight_verified: "Yes",
+        availability: "OK",
+        medical_restriction: "No",
+      };
+      const v = validate_donor(donor);
+      if (!v.valid) {
+        alert(v.title + ": " + v.message);
+        return;
+      }
+      const donors = getDonors();
+      const idx = donors.findIndex(x => x.phone === orig);
+      if (idx === -1) { alert("অ্যাকাউন্ট পাওয়া যায়নি"); return; }
+      donors[idx] = v.data;
+      saveDonors(donors);
+      alert("তথ্য আপডেট সফল হয়েছে!");
+      closeModal("accountModal");
+      performSearch();
+    }
+
+    function renderMasterTable() {
+      const donors = getDonors();
+      const tbody = document.getElementById("masterTbody");
+      tbody.innerHTML = donors.map(d => `
+        <tr style="border-bottom:1px solid #f1f5f9;">
+          <td style="padding:6px; font-weight:600;">${d.name}</td>
+          <td style="padding:6px; color:#e11d48; font-weight:700;">${d.blood_group}</td>
+          <td style="padding:6px; font-family:monospace;">${d.phone}</td>
+          <td style="padding:6px;">${d.address_present}</td>
+          <td style="padding:6px;">${d.profession}</td>
+        </tr>
+      `).join("");
+    }
+
+    window.onload = initUI;
+  </script>
+</body>
+</html>
