@@ -1,0 +1,6 @@
+{
+  "name": "BloodHub - Bangladesh Blood Donor & Area Search",
+  "description": "Client-side Blood Donor Directory and Bangladesh Area Search Catalog with line-by-line Python-to-JS area resolution, donor registration, search tokens, and variant matching.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
