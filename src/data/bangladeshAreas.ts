@@ -88,7 +88,8 @@ export const BANGLADESH_AREAS_DATA: Division[] = [
         "long": "91.099398",
         "upazilas": [
           { "name": "Noakhali Sadar", "bn_name": "নোয়াখালী সদর" },
-          { "name": "Companiganj", "bn_name": "কোম্পানীগঞ্জ" },
+          { "name": "Companiganj", "bn_name": "কোম্প
+            নীগঞ্জ" },
           { "name": "Begumganj", "bn_name": "বেগমগঞ্জ" },
           { "name": "Hatia", "bn_name": "হাতিয়া" },
           { "name": "Subarnachar", "bn_name": "সুবর্ণচর" },
@@ -110,7 +111,8 @@ export const BANGLADESH_AREAS_DATA: Division[] = [
           { "name": "Chandpur Sadar", "bn_name": "চাঁদপুর সদর" },
           { "name": "Matlab South", "bn_name": "মতলব দক্ষিণ" },
           { "name": "Hajiganj", "bn_name": "হাজীগঞ্জ" },
-          { "name": "Matlab North", "bn_name": "মতলব উত্তর" },
+          { "name": "Matlab North", "bn_name": "মতল
+            উত্তর" },
           { "name": "Faridgonj", "bn_name": "ফরিদগঞ্জ" }
         ]
       },
@@ -120,7 +122,8 @@ export const BANGLADESH_AREAS_DATA: Division[] = [
         "lat": "22.942477",
         "long": "90.841184",
         "upazilas": [
-          { "name": "Lakshmipur Sadar", "bn_name": "লক্ষ্মীপুর সদর" },
+          { "name": "Lakshmipur Sadar", "bn_name": "লক্ষ
+            মীপুর সদর" },
           { "name": "Kamalnagar", "bn_name": "কমলনগর" },
           { "name": "Raipur", "bn_name": "রায়পুর" },
           { "name": "Ramgati", "bn_name": "রামগতি" },
